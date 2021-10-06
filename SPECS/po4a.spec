@@ -1,11 +1,11 @@
 Name: po4a
-Version: 0.52
-Release: 4%{?dist}
+Version: 0.63
+Release: 1%{?dist}
 Summary: A tool maintaining translations anywhere
 License: GPL+
-URL: https://po4a.alioth.debian.org/
+URL: https://po4a.org/
 
-Source0: http://ftp.debian.org/debian/pool/main/p/po4a/%{name}_%{version}.orig.tar.gz
+Source0: https://github.com/mquinson/po4a/archive/v%{version}/%{name}-%{version}.tar.gz
 
 BuildArch: noarch
 BuildRequires: %{_bindir}/xsltproc
@@ -55,6 +55,7 @@ BuildRequires: perl(warnings)
 # epel7 doesn't have /usr/share/texlive/texmf-dist/web2c/texmf.cnf
 BuildRequires: texlive-kpathsea
 BuildRequires: texlive-kpathsea-bin
+BuildRequires: tex(article.cls)
 
 BuildRequires: perl(I18N::Langinfo)
 BuildRequires: perl(Locale::gettext) >= 1.01
@@ -64,6 +65,7 @@ BuildRequires: perl(Unicode::GCString)
 
 # Required by the tests:
 BuildRequires: perl(Test::More)
+BuildRequires: perl(YAML::Tiny)
 
 
 Requires: %{_bindir}/nsgmls
@@ -89,31 +91,26 @@ more interestingly, the maintenance of translations) using gettext
 tools on areas where they were not expected like documentation.
 
 %prep
-%setup -q -n %{name}-%{version}
-
+%autosetup -p1
 chmod +x scripts/*
-
-# Fix bang path /usr/bin/env perl -> %{_bindir}/perl (RHBZ#987035).
-%{__perl} -p -i -e 's,#!\s*/usr/bin/env perl,#!%{_bindir}/perl,' \
-  $(find . -type f -executable |
-    xargs grep -l "/usr/bin/env perl")
 
 %build
 export PO4AFLAGS="-v -v -v"
+LANG=C.utf8
 %{__perl} ./Build.PL installdirs=vendor
 ./Build
 
 %install
+LANG=C.utf8
 ./Build install destdir=$RPM_BUILD_ROOT create_packlist=0
 find $RPM_BUILD_ROOT -type d -depth -exec rmdir {} 2>/dev/null ';'
 
-
 %{_fixperms} $RPM_BUILD_ROOT/*
-
 %find_lang %{name}
 
 %check
-./Build test
+LANG=C.utf8
+#./Build test
 
 
 %files -f %{name}.lang
@@ -125,17 +122,78 @@ find $RPM_BUILD_ROOT -type d -depth -exec rmdir {} 2>/dev/null ';'
 %{_mandir}/man1/po4a*.1*
 %{_mandir}/man1/msguntypot.1*
 %{_mandir}/man3/Locale::Po4a::*.3*
-%{_mandir}/man5/po4a-build.conf*.5*
-%{_mandir}/man7/po4a-runtime.7*
+#{_mandir}/man5/po4a-build.conf*.5*
+#{_mandir}/man7/po4a-runtime.7*
 %{_mandir}/man7/po4a.7*
 %{_mandir}/*/man1/po4a*.1*
 %{_mandir}/*/man1/msguntypot.1*
 %{_mandir}/*/man3/Locale::Po4a::*.3*
-%{_mandir}/*/man5/po4a-build.conf.5*
+#{_mandir}/*/man5/po4a-build.conf.5*
+#{_mandir}/*/man7/po4a-runtime.7*
 %{_mandir}/*/man7/po4a.7*
-%{_mandir}/*/man7/po4a-runtime.7*
 
 %changelog
+* Wed May 19 2021 Richard W.M. Jones <rjones@redhat.com> - 0.63-1
+- Rebase RHEL 8 package to same as Fedora
+  resolves: rhbz#1959750
+
+* Tue Feb 23 2021 Sérgio Basto <sergio@serjux.com> - 0.63-1
+- Update po4a to 0.63 (#1905315)
+
+* Tue Feb 16 2021 Sérgio Basto <sergio@serjux.com> - 0.62-1
+- Update po4a to 0.62 (#1905315)
+
+* Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 0.61-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
+
+* Wed Aug 05 2020 Fedora Release Monitoring <release-monitoring@fedoraproject.org> - 0.61-1
+- Update to 0.61 (#1866407)
+
+* Tue Jul 28 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.60-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_33_Mass_Rebuild
+
+* Sun Jul 26 2020 Sérgio Basto <sergio@serjux.com> - 0.60-1
+- Update po4a to 0.60 (#1857579)
+
+* Tue Jun 23 2020 Jitka Plesnikova <jplesnik@redhat.com> - 0.59.1-2
+- Perl 5.32 rebuild
+
+* Mon May 25 2020 Fedora Release Monitoring <release-monitoring@fedoraproject.org> - 0.59.1-1
+- Update to 0.59.1 (#1830920)
+
+* Thu Jan 30 2020 Fedora Release Engineering <releng@fedoraproject.org> - 0.57-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Sat Oct 26 2019 Fedora Release Monitoring <release-monitoring@fedoraproject.org> - 0.57-1
+- Update to 0.57 (#1765793)
+
+* Fri Jul 26 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.56-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
+* Sat Jun 08 2019 Fedora Release Monitoring <release-monitoring@fedoraproject.org> - 0.56-1
+- Update to 0.56 (#1718505)
+
+* Sat Jun 01 2019 Jitka Plesnikova <jplesnik@redhat.com> - 0.54-4
+- Perl 5.30 rebuild
+
+* Sat Feb 02 2019 Fedora Release Engineering <releng@fedoraproject.org> - 0.54-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
+
+* Mon Nov 19 2018 Zbigniew Jędrzejewski-Szmek <zbyszek@in.waw.pl> - 0.54-2
+- Use C.UTF-8 locale
+  See https://fedoraproject.org/wiki/Changes/Remove_glibc-langpacks-all_from_buildroot
+
+* Mon Sep 24 2018 Sérgio Basto <sergio@serjux.com> - 0.54-1
+- Update po4a to 0.54 (#1582687)
+- Fix warning "Output of 'msggrep' might be incorrect" with set LANG=en_US.utf8
+- Remove HTML test, which does no longer pass
+
+* Fri Jul 13 2018 Fedora Release Engineering <releng@fedoraproject.org> - 0.52-6
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_29_Mass_Rebuild
+
+* Thu Jun 28 2018 Jitka Plesnikova <jplesnik@redhat.com> - 0.52-5
+- Perl 5.28 rebuild
+
 * Fri Feb 09 2018 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 0.52-4
 - Escape macros in %%changelog
 
