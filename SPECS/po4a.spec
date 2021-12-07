@@ -1,6 +1,6 @@
 Name: po4a
 Version: 0.63
-Release: 3%{?dist}
+Release: 4%{?dist}
 Summary: A tool maintaining translations anywhere
 License: GPL+
 URL: https://po4a.org/
@@ -133,6 +133,11 @@ LANG=C.utf8
 %{_mandir}/*/man7/po4a.7*
 
 %changelog
+* Mon Sep 20 2021 Richard W.M. Jones <rjones@redhat.com> - 0.63-4
+- Synchronize package with Fedora Rawhide
+- Add gating tests for RHEL 9
+  resolves: rhbz#1990062
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.63-3
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
